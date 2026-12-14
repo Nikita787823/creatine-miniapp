@@ -20,57 +20,39 @@ if (tg.themeParams) {
 const products = [
     {
         id: 1,
-        brand: 'Optimum Nutrition',
+        brand: 'OstroVit',
         name: 'Creatine Monohydrate',
         weight: '300г',
-        flavor: 'Без вкуса',
-        price: 45,
-        emoji: '💪'
+        flavor: 'Green Apple',
+        price: 35,
+        emoji: '🍏'
     },
     {
         id: 2,
-        brand: 'MyProtein',
+        brand: 'OstroVit',
         name: 'Creatine Monohydrate',
         weight: '300г',
-        flavor: 'Апельсин',
-        price: 38,
-        emoji: '🍊'
-    },
-    {
-        id: 3,
-        brand: 'Ultimate Nutrition',
-        name: 'Creatine Monohydrate',
-        weight: '300г',
-        flavor: 'Вишня',
-        price: 42,
+        flavor: 'Cherry',
+        price: 35,
         emoji: '🍒'
     },
     {
+        id: 3,
+        brand: 'OstroVit',
+        name: '100% Creatine Monohydrate',
+        weight: '300г',
+        flavor: 'Natural',
+        price: 38,
+        emoji: '💪'
+    },
+    {
         id: 4,
-        brand: 'BSN',
-        name: 'Creatine DNA',
-        weight: '300г',
-        flavor: 'Ягодный',
-        price: 50,
-        emoji: '🫐'
-    },
-    {
-        id: 5,
-        brand: 'MuscleTech',
-        name: 'Cell-Tech',
-        weight: '300г',
-        flavor: 'Арбуз',
-        price: 55,
-        emoji: '🍉'
-    },
-    {
-        id: 6,
-        brand: 'Dymatize',
-        name: 'Creatine Monohydrate',
-        weight: '300г',
-        flavor: 'Лимон',
-        price: 40,
-        emoji: '🍋'
+        brand: 'ALLMAX',
+        name: 'AMINOCORE BCAA',
+        weight: '345г',
+        flavor: 'Fruit Punch',
+        price: 65,
+        emoji: '🥤'
     }
 ];
 
@@ -179,15 +161,18 @@ function getItemsWord(count) {
 function renderCart() {
     const cartItems = document.getElementById('cart-items');
     const cartEmpty = document.getElementById('cart-empty');
+    const cartCheckoutBtn = document.getElementById('cart-checkout-btn');
 
     if (cart.length === 0) {
         cartItems.style.display = 'none';
         cartEmpty.style.display = 'block';
+        cartCheckoutBtn.style.display = 'none';
         return;
     }
 
     cartItems.style.display = 'flex';
     cartEmpty.style.display = 'none';
+    cartCheckoutBtn.style.display = 'block';
 
     cartItems.innerHTML = cart.map(item => `
         <div class="cart-item">
@@ -222,6 +207,10 @@ function showView(viewId) {
     }
 
     if (viewId === 'checkout') {
+        // Reset form
+        document.getElementById('checkout-form').reset();
+        document.getElementById('address-group').style.display = 'none';
+        document.getElementById('address').required = false;
         updateOrderSummary();
     }
 }
@@ -261,12 +250,29 @@ function goBack() {
 function updateOrderSummary() {
     const countEl = document.getElementById('summary-count');
     const totalEl = document.getElementById('summary-total');
+    const paymentOptions = document.getElementById('payment-options');
 
     const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
     const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
     countEl.textContent = totalItems;
     totalEl.textContent = `${totalPrice} ₾`;
+
+    // Initialize default payment options
+    paymentOptions.innerHTML = `
+        <label class="radio-label">
+            <input type="radio" name="payment" value="yandex" required>
+            <span>Yandex Pay (на карту)</span>
+        </label>
+        <label class="radio-label">
+            <input type="radio" name="payment" value="bank_of_georgia" required>
+            <span>Bank of Georgia (перевод)</span>
+        </label>
+        <label class="radio-label">
+            <input type="radio" name="payment" value="cash" required>
+            <span>Наличными</span>
+        </label>
+    `;
 }
 
 // Setup event listeners
@@ -313,10 +319,39 @@ async function handleCheckout(e) {
     e.preventDefault();
 
     const city = document.getElementById('city').value;
-    const delivery = document.querySelector('input[name="delivery"]:checked').value;
+    const deliveryEl = document.querySelector('input[name="delivery"]:checked');
+    const paymentEl = document.querySelector('input[name="payment"]:checked');
+
+    if (!city) {
+        alert('Пожалуйста, выберите город');
+        return;
+    }
+
+    if (!deliveryEl) {
+        alert('Пожалуйста, выберите способ получения');
+        return;
+    }
+
+    const delivery = deliveryEl.value;
     const address = document.getElementById('address').value;
+
+    if (delivery === 'courier' && !address) {
+        alert('Пожалуйста, укажите адрес доставки');
+        return;
+    }
+
     const phone = document.getElementById('phone').value;
-    const payment = document.querySelector('input[name="payment"]:checked').value;
+    if (!phone) {
+        alert('Пожалуйста, укажите телефон');
+        return;
+    }
+
+    if (!paymentEl) {
+        alert('Пожалуйста, выберите способ оплаты');
+        return;
+    }
+
+    const payment = paymentEl.value;
 
     const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 

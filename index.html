@@ -37,6 +37,9 @@
                     <p>Корзина пуста</p>
                     <button class="btn btn-secondary" onclick="showCatalog()">Перейти в каталог</button>
                 </div>
+                <div id="cart-checkout-btn" class="form-group" style="margin-top: 16px;">
+                    <button class="btn btn-primary btn-block" onclick="showCheckout()">Перейти к оформлению</button>
+                </div>
             </div>
 
             <!-- Checkout View -->
@@ -119,7 +122,7 @@
                     <span class="cart-bar-count" id="cart-bar-count">0 товаров</span>
                     <span class="cart-bar-total" id="cart-bar-total">0 ₾</span>
                 </div>
-                <button class="btn btn-primary btn-sm" onclick="showCart()">Оформить</button>
+                <button class="btn btn-primary btn-sm" onclick="showCheckout()">Оформить</button>
             </div>
         </div>
 
