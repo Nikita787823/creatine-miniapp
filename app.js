@@ -25,7 +25,16 @@ const products = [
         weight: '300г',
         flavor: 'Green Apple',
         price: 35,
-        emoji: '🍏'
+        emoji: '🍏',
+        images: ['images/ostrovit-green-apple-front.jpg'],
+        description: 'OstroVit Creatine Monohydrate - это высококачественный моногидрат креатина для увеличения силы и выносливости. Идеально подходит для интенсивных тренировок.',
+        features: [
+            '2600 мг креатина в сутки',
+            'Креатин микронизированный 200 mesh',
+            'Без добавок и наполнителей',
+            'Без сахара',
+            '30 порций в упаковке'
+        ]
     },
     {
         id: 2,
@@ -34,7 +43,16 @@ const products = [
         weight: '300г',
         flavor: 'Cherry',
         price: 35,
-        emoji: '🍒'
+        emoji: '🍒',
+        images: ['images/ostrovit-cherry-front.jpg'],
+        description: 'OstroVit Creatine Monohydrate с вкусом вишни - это высококачественный моногидрат креатина для увеличения силы и выносливости. Идеально подходит для интенсивных тренировок.',
+        features: [
+            '2600 мг креатина в сутки',
+            'Креатин микронизированный 200 mesh',
+            'Без добавок и наполнителей',
+            'Без сахара',
+            '30 порций в упаковке'
+        ]
     },
     {
         id: 3,
@@ -43,7 +61,17 @@ const products = [
         weight: '300г',
         flavor: 'Natural',
         price: 38,
-        emoji: '💪'
+        emoji: '💪',
+        images: ['images/ostrovit-natural-front.jpg'],
+        description: 'OstroVit 100% Creatine Monohydrate - это чистый моногидрат креатина без вкусовых добавок. Максимальная концентрация для лучшего результата.',
+        features: [
+            '2600 мг креатина в сутки',
+            'Креатин микронизированный 200 mesh',
+            'Без добавок и наполнителей',
+            'Без сахара',
+            'Натуральный состав',
+            '30 порций в упаковке'
+        ]
     },
     {
         id: 4,
@@ -52,7 +80,17 @@ const products = [
         weight: '345г',
         flavor: 'Fruit Punch',
         price: 65,
-        emoji: '🥤'
+        emoji: '🥤',
+        images: ['images/allmax-bcaa-front.jpg', 'images/allmax-bcaa-back.jpg'],
+        description: 'ALLMAX AMINOCORE BCAA - это мощная формула аминокислот с разветвлённой цепью (BCAA) в соотношении 9:6:5. Ускоряет восстановление и защищает мышцы.',
+        features: [
+            '8 г BCAA на порцию',
+            'Соотношение 9:6:5 (L-Leucine, L-Valine, L-Isoleucine)',
+            '0 г сахара',
+            '0 г углеводов',
+            '30 порций в упаковке',
+            'С витаминами группы B'
+        ]
     }
 ];
 
@@ -72,13 +110,18 @@ function init() {
 function renderProducts() {
     const grid = document.getElementById('products-grid');
     grid.innerHTML = products.map(product => `
-        <div class="product-card">
-            <div class="product-image">${product.emoji}</div>
+        <div class="product-card" onclick="showProduct(${product.id})">
+            <div class="product-image">
+                ${product.images && product.images.length > 0
+                    ? `<img src="${product.images[0]}" alt="${product.name}" onerror="this.style.display='none'; this.parentElement.innerHTML='${product.emoji}'">`
+                    : product.emoji
+                }
+            </div>
             <div class="product-brand">${product.brand}</div>
             <div class="product-name">${product.name}</div>
             <div class="product-info">${product.weight} • ${product.flavor}</div>
             <div class="product-price">${product.price} ₾</div>
-            <button class="btn-add" onclick="addToCart(${product.id})">+ В корзину</button>
+            <button class="btn-add" onclick="event.stopPropagation(); addToCart(${product.id})">+ В корзину</button>
         </div>
     `).join('');
 }
@@ -215,6 +258,115 @@ function showView(viewId) {
     }
 }
 
+// Show product detail
+function showProduct(productId) {
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+
+    viewHistory.push('product');
+    showView('product-view');
+    renderProductDetail(product);
+}
+
+// Render product detail
+function renderProductDetail(product) {
+    const detail = document.getElementById('product-detail');
+
+    const hasImages = product.images && product.images.length > 0;
+    const imagesHtml = hasImages ? `
+        <div class="product-gallery">
+            <div class="product-gallery-main">
+                <img id="gallery-image" src="${product.images[0]}" alt="${product.name}">
+                ${product.images.length > 1 ? `
+                    <button class="gallery-arrow prev" onclick="changeImage(-1)">‹</button>
+                    <button class="gallery-arrow next" onclick="changeImage(1)">›</button>
+                ` : ''}
+            </div>
+            ${product.images.length > 1 ? `
+                <div class="gallery-nav">
+                    ${product.images.map((_, index) => `
+                        <div class="gallery-dot ${index === 0 ? 'active' : ''}" onclick="goToImage(${index})"></div>
+                    `).join('')}
+                </div>
+            ` : ''}
+        </div>
+    ` : `
+        <div class="product-gallery">
+            <div class="product-gallery-main">
+                <span style="font-size: 80px;">${product.emoji}</span>
+            </div>
+        </div>
+    `;
+
+    const featuresHtml = product.features && product.features.length > 0 ? `
+        <div class="product-detail-features">
+            <h4>Особенности:</h4>
+            <ul>
+                ${product.features.map(feature => `<li>${feature}</li>`).join('')}
+            </ul>
+        </div>
+    ` : '';
+
+    detail.innerHTML = `
+        ${imagesHtml}
+        <div class="product-detail-info">
+            <div class="product-detail-brand">${product.brand}</div>
+            <div class="product-detail-name">${product.name}</div>
+            <div class="product-detail-meta">${product.weight} • ${product.flavor}</div>
+            <div class="product-detail-price">${product.price} ₾</div>
+            <div class="product-detail-description">${product.description}</div>
+            ${featuresHtml}
+            <div class="product-detail-actions">
+                <button class="btn btn-secondary" onclick="goBack()">Назад</button>
+                <button class="btn btn-primary" onclick="addToCart(${product.id}); goBack();">+ В корзину</button>
+            </div>
+        </div>
+    `;
+
+    // Store current product images for gallery navigation
+    window.currentProductImages = product.images || [];
+    window.currentImageIndex = 0;
+}
+
+// Gallery navigation
+function changeImage(delta) {
+    if (!window.currentProductImages || window.currentProductImages.length <= 1) return;
+
+    window.currentImageIndex += delta;
+    if (window.currentImageIndex < 0) {
+        window.currentImageIndex = window.currentProductImages.length - 1;
+    } else if (window.currentImageIndex >= window.currentProductImages.length) {
+        window.currentImageIndex = 0;
+    }
+
+    const img = document.getElementById('gallery-image');
+    if (img) {
+        img.src = window.currentProductImages[window.currentImageIndex];
+    }
+
+    // Update dots
+    const dots = document.querySelectorAll('.gallery-dot');
+    dots.forEach((dot, index) => {
+        dot.classList.toggle('active', index === window.currentImageIndex);
+    });
+}
+
+function goToImage(index) {
+    if (!window.currentProductImages || window.currentProductImages.length <= 1) return;
+
+    window.currentImageIndex = index;
+    const img = document.getElementById('gallery-image');
+    if (img) {
+        img.src = window.currentProductImages[window.currentImageIndex];
+    }
+
+    // Update dots
+    const dots = document.querySelectorAll('.gallery-dot');
+    dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === window.currentImageIndex);
+    });
+}
+
 function showCatalog() {
     viewHistory = ['catalog'];
     showView('catalog-view');
@@ -318,6 +470,12 @@ function setupEventListeners() {
 async function handleCheckout(e) {
     e.preventDefault();
 
+    // Check if config is set
+    if (BOT_TOKEN === 'YOUR_BOT_TOKEN_HERE' || CHAT_ID === 'YOUR_CHAT_ID_HERE') {
+        alert('Пожалуйста, настройте config.js перед отправкой заказов. Укажите BOT_TOKEN и CHAT_ID.');
+        return;
+    }
+
     const city = document.getElementById('city').value;
     const deliveryEl = document.querySelector('input[name="delivery"]:checked');
     const paymentEl = document.querySelector('input[name="payment"]:checked');
@@ -379,7 +537,7 @@ async function handleCheckout(e) {
         showSuccess();
     } catch (error) {
         console.error('Error sending order:', error);
-        alert('Ошибка при отправке заказа. Пожалуйста, попробуйте еще раз.');
+        alert('Ошибка при отправке заказа: ' + error.message);
     }
 }
 

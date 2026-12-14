@@ -5,15 +5,15 @@
 
 // Токен вашего Telegram бота
 // Получить у @BotFather в Telegram
-const BOT_TOKEN = 'YOUR_BOT_TOKEN_HERE';
+const BOT_TOKEN = '9210001900:AAEHXJ0I04r0sizhB579V_oAscNucUhdk2g';
 
 // Chat ID группы, куда будут отправляться заказы
 // Добавьте бота в группу и используйте @userinfobot для получения ID
-const CHAT_ID = 'YOUR_CHAT_ID_HERE';
+const CHAT_ID = '-1003736219113';
 
 // Ваш username в Telegram (без @)
 // Ссылка будет: https://t.me/ваш_username
-const MANAGER_USERNAME = 'YOUR_USERNAME_HERE';
+const MANAGER_USERNAME = 'nik1ta78';
 
 // ============================================
 // ПРИМЕРЫ:
