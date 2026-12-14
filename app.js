@@ -471,8 +471,13 @@ async function handleCheckout(e) {
     e.preventDefault();
 
     // Check if config is set
-    if (BOT_TOKEN === 'YOUR_BOT_TOKEN_HERE' || CHAT_ID === 'YOUR_CHAT_ID_HERE') {
-        alert('Пожалуйста, настройте config.js перед отправкой заказов. Укажите BOT_TOKEN и CHAT_ID.');
+    if (!BOT_TOKEN || BOT_TOKEN === 'YOUR_BOT_TOKEN_HERE' || BOT_TOKEN.length < 10) {
+        alert('Ошибка: Некорректный BOT_TOKEN в config.js. Проверьте настройки.');
+        return;
+    }
+
+    if (!CHAT_ID || CHAT_ID === 'YOUR_CHAT_ID_HERE') {
+        alert('Ошибка: Некорректный CHAT_ID в config.js. Проверьте настройки.');
         return;
     }
 
@@ -537,7 +542,7 @@ async function handleCheckout(e) {
         showSuccess();
     } catch (error) {
         console.error('Error sending order:', error);
-        alert('Ошибка при отправке заказа: ' + error.message);
+        alert('Ошибка при отправке заказа: ' + error.message + '\n\nПроверьте консоль (F12) для деталей.');
     }
 }
 
@@ -584,6 +589,10 @@ function formatOrderMessage(data) {
 async function sendOrderToTelegram(message) {
     const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
 
+    console.log('Sending to:', url);
+    console.log('Chat ID:', CHAT_ID);
+    console.log('Message:', message);
+
     const response = await fetch(url, {
         method: 'POST',
         headers: {
@@ -596,13 +605,15 @@ async function sendOrderToTelegram(message) {
         })
     });
 
+    const data = await response.json();
+    console.log('Response:', data);
+
     if (!response.ok) {
-        throw new Error('Failed to send message');
+        throw new Error(`Telegram API Error: ${data.description || 'Unknown error'} (code: ${data.error_code})`);
     }
 
-    const data = await response.json();
     if (!data.ok) {
-        throw new Error(data.description || 'Unknown error');
+        throw new Error(`Telegram API Error: ${data.description || 'Unknown error'} (code: ${data.error_code})`);
     }
 
     return data;
