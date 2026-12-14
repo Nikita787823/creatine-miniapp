@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Creatine House</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="logo">💪 Creatine House</h1>
+                <span class="subtitle">Магазин спортивного питания</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Catalog View -->
+            <div id="catalog-view" class="view active">
+                <h2 class="section-title">Каталог</h2>
+                <div id="products-grid" class="products-grid">
+                    <!-- Products will be rendered here -->
+                </div>
+            </div>
+
+            <!-- Cart View -->
+            <div id="cart-view" class="view">
+                <h2 class="section-title">Корзина</h2>
+                <div id="cart-items" class="cart-items">
+                    <!-- Cart items will be rendered here -->
+                </div>
+                <div id="cart-empty" class="cart-empty" style="display: none;">
+                    <p>Корзина пуста</p>
+                    <button class="btn btn-secondary" onclick="showCatalog()">Перейти в каталог</button>
+                </div>
+            </div>
+
+            <!-- Checkout View -->
+            <div id="checkout-view" class="view">
+                <h2 class="section-title">Оформление заказа</h2>
+                <form id="checkout-form" class="checkout-form">
+                    <div class="form-group">
+                        <label class="form-label">Город</label>
+                        <select id="city" class="form-select" required>
+                            <option value="">Выберите город</option>
+                            <option value="tbilisi">Тбилиси</option>
+                            <option value="rustavi">Рустави</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Способ получения</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="delivery" value="courier" required>
+                                <span>Доставка курьером</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="delivery" value="pickup" required>
+                                <span>Самовывоз</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="address-group" class="form-group" style="display: none;">
+                        <label class="form-label">Адрес доставки</label>
+                        <input type="text" id="address" class="form-input" placeholder="Улица, дом, квартира">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Телефон</label>
+                        <input type="tel" id="phone" class="form-input" placeholder="+995 XXX XXX XXX" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Способ оплаты</label>
+                        <div id="payment-options" class="radio-group">
+                            <!-- Payment options will be rendered dynamically -->
+                        </div>
+                    </div>
+
+                    <div class="order-summary">
+                        <div class="summary-row">
+                            <span>Товаров:</span>
+                            <span id="summary-count">0</span>
+                        </div>
+                        <div class="summary-row summary-total">
+                            <span>Итого:</span>
+                            <span id="summary-total">0 ₾</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Подтвердить заказ</button>
+                </form>
+            </div>
+
+            <!-- Success View -->
+            <div id="success-view" class="view">
+                <div class="success-content">
+                    <div class="success-icon">✅</div>
+                    <h2 class="success-title">Заказ принят!</h2>
+                    <p class="success-text">Мы свяжемся с вами в ближайшее время для подтверждения заказа.</p>
+                    <a id="manager-link" href="#" target="_blank" class="btn btn-primary btn-block">
+                        Написать менеджеру
+                    </a>
+                    <button class="btn btn-secondary btn-block" onclick="showCatalog()">Вернуться в каталог</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Cart Bar -->
+        <div id="cart-bar" class="cart-bar" style="display: none;">
+            <div class="cart-bar-content">
+                <div class="cart-bar-info">
+                    <span class="cart-bar-count" id="cart-bar-count">0 товаров</span>
+                    <span class="cart-bar-total" id="cart-bar-total">0 ₾</span>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="showCart()">Оформить</button>
+            </div>
+        </div>
+
+        <!-- Back Button -->
+        <button id="back-btn" class="back-btn" style="display: none;" onclick="goBack()">
+            ← Назад
+        </button>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

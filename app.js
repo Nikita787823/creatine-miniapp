@@ -1,0 +1,436 @@
+// Initialize Telegram WebApp
+const tg = window.Telegram.WebApp;
+
+// Initialize app
+tg.ready();
+tg.expand();
+
+// Apply Telegram theme
+if (tg.themeParams) {
+    document.documentElement.style.setProperty('--tg-theme-bg-color', tg.themeParams.bg_color || '#1c1c1e');
+    document.documentElement.style.setProperty('--tg-theme-text-color', tg.themeParams.text_color || '#ffffff');
+    document.documentElement.style.setProperty('--tg-theme-hint-color', tg.themeParams.hint_color || '#8e8e93');
+    document.documentElement.style.setProperty('--tg-theme-link-color', tg.themeParams.link_color || '#007aff');
+    document.documentElement.style.setProperty('--tg-theme-button-color', tg.themeParams.button_color || '#007aff');
+    document.documentElement.style.setProperty('--tg-theme-button-text-color', tg.themeParams.button_text_color || '#ffffff');
+    document.documentElement.style.setProperty('--tg-theme-secondary-bg-color', tg.themeParams.secondary_bg_color || '#2c2c2e');
+}
+
+// Products data
+const products = [
+    {
+        id: 1,
+        brand: 'Optimum Nutrition',
+        name: 'Creatine Monohydrate',
+        weight: '300г',
+        flavor: 'Без вкуса',
+        price: 45,
+        emoji: '💪'
+    },
+    {
+        id: 2,
+        brand: 'MyProtein',
+        name: 'Creatine Monohydrate',
+        weight: '300г',
+        flavor: 'Апельсин',
+        price: 38,
+        emoji: '🍊'
+    },
+    {
+        id: 3,
+        brand: 'Ultimate Nutrition',
+        name: 'Creatine Monohydrate',
+        weight: '300г',
+        flavor: 'Вишня',
+        price: 42,
+        emoji: '🍒'
+    },
+    {
+        id: 4,
+        brand: 'BSN',
+        name: 'Creatine DNA',
+        weight: '300г',
+        flavor: 'Ягодный',
+        price: 50,
+        emoji: '🫐'
+    },
+    {
+        id: 5,
+        brand: 'MuscleTech',
+        name: 'Cell-Tech',
+        weight: '300г',
+        flavor: 'Арбуз',
+        price: 55,
+        emoji: '🍉'
+    },
+    {
+        id: 6,
+        brand: 'Dymatize',
+        name: 'Creatine Monohydrate',
+        weight: '300г',
+        flavor: 'Лимон',
+        price: 40,
+        emoji: '🍋'
+    }
+];
+
+// Cart state
+let cart = [];
+let currentView = 'catalog';
+let viewHistory = ['catalog'];
+
+// Initialize app
+function init() {
+    renderProducts();
+    updateCartBar();
+    setupEventListeners();
+}
+
+// Render products
+function renderProducts() {
+    const grid = document.getElementById('products-grid');
+    grid.innerHTML = products.map(product => `
+        <div class="product-card">
+            <div class="product-image">${product.emoji}</div>
+            <div class="product-brand">${product.brand}</div>
+            <div class="product-name">${product.name}</div>
+            <div class="product-info">${product.weight} • ${product.flavor}</div>
+            <div class="product-price">${product.price} ₾</div>
+            <button class="btn-add" onclick="addToCart(${product.id})">+ В корзину</button>
+        </div>
+    `).join('');
+}
+
+// Add to cart
+function addToCart(productId) {
+    const product = products.find(p => p.id === productId);
+    const existingItem = cart.find(item => item.id === productId);
+
+    if (existingItem) {
+        existingItem.quantity++;
+    } else {
+        cart.push({ ...product, quantity: 1 });
+    }
+
+    updateCartBar();
+    tg.HapticFeedback.impactOccurred('light');
+}
+
+// Remove from cart
+function removeFromCart(productId) {
+    cart = cart.filter(item => item.id !== productId);
+    renderCart();
+    updateCartBar();
+}
+
+// Update quantity
+function updateQuantity(productId, delta) {
+    const item = cart.find(item => item.id === productId);
+    if (item) {
+        item.quantity += delta;
+        if (item.quantity <= 0) {
+            removeFromCart(productId);
+        } else {
+            renderCart();
+            updateCartBar();
+        }
+    }
+}
+
+// Update cart bar
+function updateCartBar() {
+    const cartBar = document.getElementById('cart-bar');
+    const countEl = document.getElementById('cart-bar-count');
+    const totalEl = document.getElementById('cart-bar-total');
+
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+    if (totalItems > 0) {
+        cartBar.style.display = 'block';
+        countEl.textContent = `${totalItems} ${getItemsWord(totalItems)}`;
+        totalEl.textContent = `${totalPrice} ₾`;
+    } else {
+        cartBar.style.display = 'none';
+    }
+}
+
+// Get correct word form for items
+function getItemsWord(count) {
+    const lastTwo = count % 100;
+    const lastOne = count % 10;
+
+    if (lastTwo >= 11 && lastTwo <= 19) {
+        return 'товаров';
+    }
+
+    if (lastOne === 1) {
+        return 'товар';
+    }
+
+    if (lastOne >= 2 && lastOne <= 4) {
+        return 'товара';
+    }
+
+    return 'товаров';
+}
+
+// Render cart
+function renderCart() {
+    const cartItems = document.getElementById('cart-items');
+    const cartEmpty = document.getElementById('cart-empty');
+
+    if (cart.length === 0) {
+        cartItems.style.display = 'none';
+        cartEmpty.style.display = 'block';
+        return;
+    }
+
+    cartItems.style.display = 'flex';
+    cartEmpty.style.display = 'none';
+
+    cartItems.innerHTML = cart.map(item => `
+        <div class="cart-item">
+            <div class="cart-item-image">${item.emoji}</div>
+            <div class="cart-item-info">
+                <div class="cart-item-name">${item.brand} ${item.name}</div>
+                <div class="cart-item-details">${item.weight} • ${item.flavor}</div>
+                <div class="cart-item-price">${item.price * item.quantity} ₾</div>
+            </div>
+            <div class="cart-item-controls">
+                <button class="btn-quantity" onclick="updateQuantity(${item.id}, -1)">−</button>
+                <span class="cart-item-quantity">${item.quantity}</span>
+                <button class="btn-quantity" onclick="updateQuantity(${item.id}, 1)">+</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+// Navigation
+function showView(viewId) {
+    document.querySelectorAll('.view').forEach(view => {
+        view.classList.remove('active');
+    });
+    document.getElementById(viewId).classList.add('active');
+    currentView = viewId;
+
+    const backBtn = document.getElementById('back-btn');
+    backBtn.style.display = viewHistory.length > 1 ? 'flex' : 'none';
+
+    if (viewId === 'cart') {
+        renderCart();
+    }
+
+    if (viewId === 'checkout') {
+        updateOrderSummary();
+    }
+}
+
+function showCatalog() {
+    viewHistory = ['catalog'];
+    showView('catalog-view');
+}
+
+function showCart() {
+    if (cart.length === 0) {
+        showCatalog();
+        return;
+    }
+    viewHistory.push('cart');
+    showView('cart-view');
+}
+
+function showCheckout() {
+    if (cart.length === 0) {
+        showCatalog();
+        return;
+    }
+    viewHistory.push('checkout');
+    showView('checkout-view');
+}
+
+function goBack() {
+    if (viewHistory.length > 1) {
+        viewHistory.pop();
+        const previousView = viewHistory[viewHistory.length - 1];
+        showView(previousView + '-view');
+    }
+}
+
+// Update order summary
+function updateOrderSummary() {
+    const countEl = document.getElementById('summary-count');
+    const totalEl = document.getElementById('summary-total');
+
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+    countEl.textContent = totalItems;
+    totalEl.textContent = `${totalPrice} ₾`;
+}
+
+// Setup event listeners
+function setupEventListeners() {
+    // Delivery type change
+    document.querySelectorAll('input[name="delivery"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            const addressGroup = document.getElementById('address-group');
+            const paymentOptions = document.getElementById('payment-options');
+
+            if (e.target.value === 'courier') {
+                addressGroup.style.display = 'flex';
+                document.getElementById('address').required = true;
+                paymentOptions.innerHTML = `
+                    <label class="radio-label">
+                        <input type="radio" name="payment" value="yandex" required>
+                        <span>Yandex Pay (на карту)</span>
+                    </label>
+                `;
+            } else {
+                addressGroup.style.display = 'none';
+                document.getElementById('address').required = false;
+                document.getElementById('address').value = '';
+                paymentOptions.innerHTML = `
+                    <label class="radio-label">
+                        <input type="radio" name="payment" value="bank_of_georgia" required>
+                        <span>Bank of Georgia (перевод)</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="payment" value="cash" required>
+                        <span>Наличными</span>
+                    </label>
+                `;
+            }
+        });
+    });
+
+    // Checkout form submit
+    document.getElementById('checkout-form').addEventListener('submit', handleCheckout);
+}
+
+// Handle checkout
+async function handleCheckout(e) {
+    e.preventDefault();
+
+    const city = document.getElementById('city').value;
+    const delivery = document.querySelector('input[name="delivery"]:checked').value;
+    const address = document.getElementById('address').value;
+    const phone = document.getElementById('phone').value;
+    const payment = document.querySelector('input[name="payment"]:checked').value;
+
+    const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+    // Get Telegram user info
+    const user = tg.initDataUnsafe?.user;
+    const username = user?.username ? '@' + user.username : 'Не указан';
+    const userId = user?.id || 'Не указан';
+
+    // Format order message
+    const message = formatOrderMessage({
+        username,
+        userId,
+        city,
+        delivery,
+        address,
+        phone,
+        payment,
+        cart,
+        totalPrice
+    });
+
+    // Send order to Telegram
+    try {
+        await sendOrderToTelegram(message);
+        showSuccess();
+    } catch (error) {
+        console.error('Error sending order:', error);
+        alert('Ошибка при отправке заказа. Пожалуйста, попробуйте еще раз.');
+    }
+}
+
+// Format order message
+function formatOrderMessage(data) {
+    const cityNames = {
+        'tbilisi': 'Тбилиси',
+        'rustavi': 'Рустави'
+    };
+
+    const deliveryNames = {
+        'courier': 'Доставка курьером',
+        'pickup': 'Самовывоз'
+    };
+
+    const paymentNames = {
+        'yandex': 'Yandex Pay (на карту)',
+        'bank_of_georgia': 'Bank of Georgia (перевод)',
+        'cash': 'Наличными'
+    };
+
+    let itemsText = data.cart.map(item =>
+        `• ${item.brand} ${item.name} (${item.weight}, ${item.flavor}) x${item.quantity} = ${item.price * item.quantity} ₾`
+    ).join('\n');
+
+    let message = `🛒 <b>НОВЫЙ ЗАКАЗ</b>\n\n`;
+    message += `👤 Клиент: ${data.username} (ID: ${data.userId})\n`;
+    message += `📍 Город: ${cityNames[data.city]}\n`;
+    message += `🚚 Способ получения: ${deliveryNames[data.delivery]}\n`;
+
+    if (data.delivery === 'courier') {
+        message += `🏠 Адрес: ${data.address}\n`;
+    }
+
+    message += `📱 Телефон: ${data.phone}\n`;
+    message += `💳 Оплата: ${paymentNames[data.payment]}\n\n`;
+    message += `📦 Товары:\n${itemsText}\n\n`;
+    message += `💰 <b>Итого: ${data.totalPrice} ₾</b>`;
+
+    return message;
+}
+
+// Send order to Telegram
+async function sendOrderToTelegram(message) {
+    const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+
+    const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            chat_id: CHAT_ID,
+            text: message,
+            parse_mode: 'HTML'
+        })
+    });
+
+    if (!response.ok) {
+        throw new Error('Failed to send message');
+    }
+
+    const data = await response.json();
+    if (!data.ok) {
+        throw new Error(data.description || 'Unknown error');
+    }
+
+    return data;
+}
+
+// Show success view
+function showSuccess() {
+    viewHistory = ['catalog'];
+    showView('success-view');
+
+    // Set manager link
+    const managerLink = document.getElementById('manager-link');
+    managerLink.href = `https://t.me/${MANAGER_USERNAME.replace('@', '')}`;
+
+    // Clear cart
+    cart = [];
+    updateCartBar();
+
+    // Haptic feedback
+    tg.HapticFeedback.notificationOccurred('success');
+}
+
+// Initialize on load
+document.addEventListener('DOMContentLoaded', init);
